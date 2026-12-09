@@ -69,7 +69,34 @@ function renderApplication(application) {
           }
         });
 
-        row.append(download);
+        const ai = document.createElement("button");
+        ai.type = "button";
+        ai.textContent = "Run AI review";
+        const result = document.createElement("div");
+        result.setAttribute("role", "status");
+        ai.addEventListener("click", async () => {
+          ai.disabled = true;
+          result.textContent = "Analyzing with local AI…";
+          try {
+            const report = await (await request(`${path}/${file.id}/ai-review`, {
+              method: "POST",
+            })).json();
+            const score = report.confidence == null ? "Unavailable" : `${Math.round(report.confidence * 100)}%`;
+            result.textContent = `${report.status} — model confidence: ${score}. ${report.explanation} Advisory only; reviewer makes the final decision.`;
+            const sources = document.createElement("ul");
+            for (const source of report.sources) {
+              const citation = document.createElement("li");
+              citation.textContent = `${source.source}: ${source.text}`;
+              sources.append(citation);
+            }
+            result.append(sources);
+          } catch (error) {
+            result.textContent = error.message;
+          } finally {
+            ai.disabled = false;
+          }
+        });
+        row.append(download, " ", ai, result);
         documents.append(row);
       }
 
