@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai_service import extract_text, index_knowledge, needs_review, review_document
 from app.application_model import Application
 from app.applications import ApplicationResponse
 from app.auth import get_active_session, unauthorized
@@ -29,6 +30,30 @@ def get_reviewer(
     if user.role != "reviewer":
         raise HTTPException(status_code=403, detail="Reviewer access required.")
     return user
+
+
+@router.post("/{application_id}/documents/{document_id}/ai-review")
+def ai_review(
+    application_id: int,
+    document_id: int,
+    reviewer: User = Depends(get_reviewer),
+    db: Session = Depends(get_db),
+):
+    document = db.scalar(
+        select(Document).join(Application, Application.id == Document.application_id)
+        .where(Document.id == document_id, Document.application_id == application_id,
+               Application.status == "submitted")
+    )
+    if document is None:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    content, content_type = document.content, document.content_type
+    db.rollback()
+    try:
+        text = extract_text(content, content_type)
+        index_knowledge()
+        return review_document(text)
+    except Exception:
+        return needs_review("AI review unavailable or document unreadable; inspect manually.")
 
 
 @router.get("/queue", response_model=list[ApplicationResponse])
