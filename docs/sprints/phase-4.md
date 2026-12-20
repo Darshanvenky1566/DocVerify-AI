@@ -48,3 +48,7 @@ The project remains a prototype with demo verification criteria, not an accredit
 ## Extended update after live Mac baseline
 
 The original live evaluation finished on 20 December with 24/24 attempts completed. See `docs/phase-4/Live_Evaluation_Baseline.md` for actual numerical metrics and manual final-report faithfulness audit. After observing false Verified outputs, the v3 hybrid configuration was added with an explicit-evidence demo policy and a few-shot extraction prompt. The dataset now comprises 15 synthetic PDF files, with valid, invalid, expired, inconsistent and manipulated categories. Existing v1/v2 baselines are retained for controlled comparison. End-to-end browser execution is now configured in CI. The extended live run, actual GitHub CI, UI screenshot evidence and real usability observations are still required; the earlier PDF remains a draft pending these checks.
+
+## Actual extended run and usability follow-up
+
+See [recorded usability results and follow-up](../phase-4/Usability_Testing_Results.md) and the final PDF for measured results. Earlier pending statements above are historical. The pre-usability GitHub Actions run #21 passed; the follow-up UI revision needs separate browser/CI validation.

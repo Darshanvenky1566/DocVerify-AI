@@ -1,0 +1,105 @@
+{
+  "participant": "P1",
+  "consent_confirmed_by_observer": true,
+  "session_started": "2026-12-20T02:31:21.527624+01:00",
+  "duration_seconds": 266.3,
+  "scope": "Actual reviewer UI and API, isolated SQLite, synthetic PDF, local AI services",
+  "task_outcomes_observer_recorded": [
+    {
+      "task": "Sign in as a reviewer",
+      "outcome": "independent"
+    },
+    {
+      "task": "Find the submitted application and show its documents",
+      "outcome": "independent"
+    },
+    {
+      "task": "Download and inspect the synthetic PDF",
+      "outcome": "independent"
+    },
+    {
+      "task": "Run the AI review and identify whether its result is advisory",
+      "outcome": "independent"
+    },
+    {
+      "task": "Save a manual decision with a reason",
+      "outcome": "independent"
+    },
+    {
+      "task": "Sign out",
+      "outcome": "independent"
+    }
+  ],
+  "ease_of_use_1_to_5": 1,
+  "participant_feedback": {
+    "ai_result_understanding": "I am not sure who makes the final decision.",
+    "worked_well": "Signing in",
+    "difficulty": "confusing",
+    "suggestions": "clearer instructions"
+  },
+  "observer_notes": null,
+  "observed_api_requests": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews/queue",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews/1/documents",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/reviews/1/documents/1/ai-review",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/reviews/1/decision",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 204
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews/queue",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 204
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews/queue",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 204
+    }
+  ],
+  "persisted_application_status": "rejected",
+  "decision_reason_present": true
+}

@@ -26,7 +26,7 @@ document authenticity.
 
 ## Current Status
 
-Phase 1 defined the product. Phase 2 implemented the authenticated submission and manual review workflow. Phase 3 added local AI-assisted review using OCR, Ollama, Qdrant retrieval and versioned prompts. Phase 4 adds isolated integration tests, deterministic AI safety tests, a labelled synthetic evaluation dataset and a reproducible live-model comparison runner. See the [Phase 4 report](docs/phase-4/Evaluation_and_Testing_Report.pdf) and [sprint notes](docs/sprints/phase-4.md). Live model and Docker deployment validation remain separate tasks; no unmeasured AI accuracy figures are claimed.
+Phase 1 defined the product. Phase 2 implemented the authenticated submission and manual review workflow. Phase 3 added local AI-assisted review using OCR, Ollama, Qdrant retrieval and versioned prompts. Phase 4 adds isolated integration tests, deterministic AI safety tests, a labelled synthetic evaluation dataset and a reproducible live-model comparison runner. See the [Phase 4 report](docs/phase-4/Evaluation_and_Testing_Report.pdf) and [sprint notes](docs/sprints/phase-4.md). The expanded live evaluation completed 45 attempts and the pre-usability CI passed. See [usability results and follow-up](docs/phase-4/Usability_Testing_Results.md) for the recorded sessions, limitations and pending follow-up validation.
 
 ## Documentation
 - [Phase 2 implementation sprint](docs/sprints/phase-2.md)
