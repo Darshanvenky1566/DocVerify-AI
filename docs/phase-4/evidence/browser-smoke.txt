@@ -1,0 +1,1 @@
+NOT EXECUTED: the browser script seeded an isolated test database, but Chromium could not start because its executable was missing. Playwright browser download was blocked (HTTP 403). No browser screenshot or UI pass result is claimed. Run the optional browser smoke command on the target Mac.

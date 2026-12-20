@@ -4,7 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Review Queue | DocVerify AI</title>
-    <script src="./app.js" defer></script>
+  <style>
+    :root { font-family: system-ui, -apple-system, sans-serif; color: #17233b; background: #f3f6fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.55; }
+    header { background: #173451; color: white; padding: 1.2rem max(1.25rem, calc((100% - 900px) / 2)); }
+    h1 { margin: 0; font-size: 1.65rem; }
+    main { max-width: 900px; margin: 1.5rem auto; padding: 0 1.25rem; }
+    section { background: white; padding: 1.5rem; border: 1px solid #d5dfeb; border-radius: 12px; }
+    h2 { margin-top: 0; }
+    form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+    #login-form { display: grid; max-width: 380px; gap: .55rem; }
+    input, select, button { font: inherit; padding: .6rem .8rem; border-radius: 6px; border: 1px solid #8596a9; }
+    button { color: white; background: #245c8d; border-color: #245c8d; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #c37c15; outline-offset: 3px; }
+    #review-queue { list-style: none; padding: 0; }
+    #review-queue > li { padding: 1rem; border: 1px solid #d5dfeb; border-radius: 8px; margin-top: 1rem; }
+    #review-queue ul { padding-left: 1.3rem; }
+    #review-queue ul li { margin: .65rem 0; }
+    #review-queue form { border-top: 1px solid #d5dfeb; margin-top: 1rem; padding-top: 1rem; }
+    #review-queue form label { display: grid; gap: .25rem; }
+    #review-queue [role=status]:not(:empty) { background: #edf4fb; padding: .75rem; margin-top: .5rem; border-radius: 6px; }
+    .guidance { background: #eaf3fb; padding: .9rem 1rem; border-left: 4px solid #245c8d; }
+    .guidance p { margin: 0 0 .4rem; }
+    .guidance ol { margin: 0; padding-left: 1.4rem; }
+    #status:not(:empty) { background: #fff; padding: .75rem 1rem; border: 1px solid #d5dfeb; border-radius: 8px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 560px) { section { padding: 1rem; } #review-queue form label { width: 100%; } input, select { width: 100%; } }
+  </style>
+  <script src="./app.js" defer></script>
 </head>
 <body>
   <header>
@@ -14,6 +43,7 @@
   <main>
     <section aria-labelledby="sign-in-heading">
       <h2 id="sign-in-heading">Reviewer sign-in</h2>
+      <p>Enter your reviewer account email and password to open the review queue.</p>
       <form id="login-form">
         <label for="email">Email</label>
         <input id="email" name="email" type="email" autocomplete="username" required>
@@ -30,6 +60,14 @@
 
     <section id="review-dashboard" aria-labelledby="queue-heading" hidden>
       <h2 id="queue-heading">Review queue</h2>
+      <div class="guidance" id="review-guidance">
+        <p><strong>You, the human reviewer, make the final decision.</strong> AI findings are recommendations only, not proof of authenticity.</p>
+        <ol>
+          <li>Show the documents, then download and inspect each document.</li>
+          <li>Run the AI review and consider its findings. If it is unavailable, inspect the document manually.</li>
+          <li>Choose Approve or Reject based on your own review, enter a reason and save the decision.</li>
+        </ol>
+      </div>
       <button id="logout" type="button">Sign out</button>
       <ul id="review-queue"></ul>
     </section>

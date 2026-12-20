@@ -61,7 +61,7 @@ function renderApplication(application) {
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            status.textContent = "Download started.";
+            status.textContent = "Download started. Open the downloaded file to inspect it before deciding.";
           } catch (error) {
             status.textContent = error.message;
           } finally {
@@ -82,7 +82,7 @@ function renderApplication(application) {
               method: "POST",
             })).json();
             const score = report.confidence == null ? "Unavailable" : `${Math.round(report.confidence * 100)}%`;
-            result.textContent = `${report.status} — model confidence: ${score}. ${report.explanation} Advisory only; reviewer makes the final decision.`;
+            result.textContent = `AI recommendation: ${report.status} — model confidence: ${score}. ${report.explanation} Advisory only; reviewer makes the final decision.`;
             const sources = document.createElement("ul");
             for (const source of report.sources) {
               const citation = document.createElement("li");
@@ -129,6 +129,13 @@ function renderApplication(application) {
   const submit = document.createElement("button");
   submit.type = "submit";
   submit.textContent = "Save decision";
+  const decisionHeading = document.createElement("h3");
+  decisionHeading.textContent = "Your final decision";
+  const reasonHelp = document.createElement("p");
+  reasonHelp.textContent = "Explain what you observed in the document and why you chose the decision.";
+  reasonHelp.id = `reason-help-${application.id}`;
+  reason.setAttribute("aria-describedby", reasonHelp.id);
+  item.append(decisionHeading, reasonHelp);
   decisionForm.append(decisionLabel, reasonLabel, " ", submit);
   item.append(decisionForm);
 
@@ -186,7 +193,7 @@ form.addEventListener("submit", async (event) => {
     form.reset();
     form.closest("section").hidden = true;
     dashboard.hidden = false;
-    status.textContent = applications.length ? "" : "No applications awaiting review.";
+    status.textContent = applications.length ? "" : "No applications awaiting review. Completed decisions are removed from the queue.";
     signOut.focus();
   } catch (error) {
     if (token) await request("/auth/logout", { method: "POST" }).catch(() => {});

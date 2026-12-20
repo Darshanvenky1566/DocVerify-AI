@@ -1,0 +1,5 @@
+Observed OCR output:
+SYNTHETIC DEGREE CERTIFICATE
+Alex Demo
+Example University A
+PASS: expected English text recovered (German language pack not installed here).

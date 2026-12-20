@@ -11,6 +11,8 @@ from uuid import NAMESPACE_URL, uuid5
 
 from pypdf import PdfReader
 
+from app import demo_policy
+
 ROOT = Path(__file__).parent / "ai_assets"
 OLLAMA = os.getenv("OLLAMA_URL", "http://host.docker.internal:11434")
 QDRANT = os.getenv("QDRANT_URL", "http://qdrant:6333")
@@ -93,8 +95,11 @@ def retrieve(query, document_type):
             if item["payload"]["source"] in current and item["payload"]["source"] in allowed]
 
 
-def generate(stage, data):
-    version = "v2" if stage in {"verify", "report"} else "v1"
+def generate(stage, data, *, version=None):
+    # The optional override supports a controlled v1/v2 evaluation.
+    version = version or ("v2" if stage in {"verify", "report"} else "v1")
+    if version not in {"v1", "v2", "v3"}:
+        raise ValueError("Unsupported prompt version")
     system = (ROOT / "prompts" / f"{stage}.{version}.txt").read_text()
     result = call(OLLAMA, "/api/chat", {
         "model": MODEL, "stream": False, "format": "json",
@@ -108,30 +113,44 @@ def generate(stage, data):
     return value
 
 
-def review_document(text):
+def review_document(text, *, configuration="v3", as_of=None):
+    if configuration not in {"v1", "v2", "v3"}:
+        raise ValueError("Unsupported evaluation configuration")
     classification = generate("classify", {"document": text})
     kind = classification.get("type")
     if not isinstance(kind, str) or kind not in RULES:
         return needs_review("Document type is unknown or has no demo rules; inspect manually.")
-    fields = generate("extract", {"document": text, "classification": classification})
+    fields = generate("extract", {"document": text, "classification": classification},
+                      version="v3" if configuration == "v3" else "v1")
     context = retrieve(json.dumps(classification) + " " + text[:4000], kind)
     if {item["source"] for item in context} != RULES[kind]:
         return needs_review("Applicable demo rules are incomplete; inspect manually.")
+    if configuration == "v3":
+        # Retrieved references are complete; the demo policy evaluates explicit
+        # document evidence instead of trusting unsupported model verdicts.
+        status, explanation = demo_policy.evaluate(text, kind, context, as_of=as_of)
+        return {"status": status, "confidence": None, "explanation": explanation,
+                "sources": context}
     if kind == "degree_certificate":
         fields = {key: fields.get(key) for key in
                   ("name", "institution", "qualification", "date")}
     findings = generate("verify", {"document_type": kind, "document": text,
-                                    "fields": fields, "sources": context})
+                                    "fields": fields, "sources": context}, version=configuration)
     checks = findings.get("checks")
     if not isinstance(checks, list) or not checks or any(
-        not isinstance(check, dict) or check.get("source") not in RULES[kind]
-        or check.get("outcome") not in ("pass", "fail", "unknown") for check in checks
+        not isinstance(check, dict) or not isinstance(check.get("source"), str)
+        or check["source"] not in RULES[kind]
+        or check.get("outcome") not in ("pass", "fail", "unknown")
+        or not isinstance(check.get("finding"), str) or not check["finding"].strip()
+        for check in checks
     ):
         return needs_review("AI checks lacked valid applicable evidence; inspect manually.")
-    if {check["source"] for check in checks} != RULES[kind]:
-        return needs_review("AI did not assess every applicable rule; inspect manually.")
-    report = generate("report", {"document_type": kind, "findings": findings, "sources": context})
+    if len(checks) != len(RULES[kind]) or {check["source"] for check in checks} != RULES[kind]:
+        return needs_review("AI did not assess each applicable rule exactly once; inspect manually.")
+    report = generate("report", {"document_type": kind, "findings": findings, "sources": context}, version=configuration)
     result = validate_report(report, context)
+    if {source["source"] for source in result["sources"]} != RULES[kind]:
+        return needs_review("AI report did not cite every applicable rule; inspect manually.")
     outcomes = {check["outcome"] for check in checks}
     expected = "Needs Review" if "unknown" in outcomes else (
         "Rejected" if "fail" in outcomes else "Verified"

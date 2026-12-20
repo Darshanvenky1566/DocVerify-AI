@@ -27,12 +27,14 @@ document authenticity.
 
 ## Current Status
 
-Phase 1 product definition is documented. Phase 2 core features are implemented, including authentication, role-based access, document upload, application submission, and the reviewer dashboard. All four Docker services start together, and CI passes on the feature branch. Submission documentation and integration into main are in progress.
+Phase 1 defined the product. Phase 2 implemented the authenticated submission and manual review workflow. Phase 3 added local AI-assisted review using OCR, Ollama, Qdrant retrieval and versioned prompts. Phase 4 adds isolated integration tests, deterministic AI safety tests, a labelled synthetic evaluation dataset and a reproducible live-model comparison runner. See the [Phase 4 report](docs/phase-4/Evaluation_and_Testing_Report.pdf) and [sprint notes](docs/sprints/phase-4.md). The expanded live evaluation completed 45 attempts and the pre-usability CI passed. See [usability results and follow-up](docs/phase-4/Usability_Testing_Results.md) for the recorded sessions, limitations and pending follow-up validation.
 
 ## Documentation
 - [Phase 2 implementation sprint](docs/sprints/phase-2.md)
 - [Phase 1 – Product Definition](docs/phase-1/product-definition.md)
-- Sprint documentation: docs/sprints/
+- [Phase 3 AI integration](docs/sprints/phase-3.md)
+- [Phase 4 evaluation and testing](docs/sprints/phase-4.md)
+- [Phase 4 evidence](docs/phase-4/evidence/)
 
 ## Data Protection
 
@@ -45,8 +47,7 @@ API keys and secrets must never be committed to this repository.
 - [Product Backlog](https://github.com/users/Darshanvenky1566/projects/1/views/2)
 
 The backlog contains user stories with acceptance criteria and
-MoSCoW priorities. Implementation has not started, so the stories
-remain in Todo.
+MoSCoW priorities. Check the current backlog for story status; acceptance claims are limited to the tested scope.
 
 US01–US12 are Must priorities. US13 is optional (Could).
 US14 is excluded from this release (Won't).
@@ -113,7 +114,7 @@ Use synthetic or anonymized documents for testing.
 
 ## Automated checks
 
-GitHub Actions runs Python linting, six API tests, Compose validation, and backend/frontend image builds on every push and pull request.
+GitHub Actions runs Python linting, automated API and AI contract tests, dataset validation, Compose validation, and backend/frontend image builds on every push and pull request. Integration tests use in-memory SQLite rather than your real database.
 
 To run linting and tests locally with Python 3.11, first create a virtual environment if needed.
 
@@ -178,3 +179,47 @@ docker compose up -d --build backend
 
 Existing documents are preserved and receive the type `supporting`
 and empty notes.
+
+
+## Phase 4 evaluation
+
+After creating the Python environment above, from the repository root:
+
+```bash
+backend/.venv/bin/python -m ruff check backend/app backend/tests backend/evaluation
+PYTHONPATH=backend backend/.venv/bin/python -m pytest backend/tests -v
+PYTHONPATH=backend backend/.venv/bin/python backend/evaluation/run.py --validate-dataset
+```
+
+To measure **actual model** performance, start Docker Desktop and Ollama, pull the models as described in Phase 3, then run:
+
+```bash
+docker compose up -d --build
+OLLAMA_URL=http://127.0.0.1:11434 QDRANT_URL=http://127.0.0.1:6333 \
+PYTHONPATH=backend backend/.venv/bin/python backend/evaluation/run.py --live --output local-data/evaluation.json
+```
+
+This evaluates the same 12 synthetic cases with both verify/report prompt versions. The runner compares exact normalized fields, classification, per-status precision/recall/F1, retrieval precision/recall and case processing time. It records errors separately and saves raw findings for manual faithfulness review. It does not measure document-level OCR or application-level 60-second latency; report those separately. Use the local demo Qdrant instance only; the runner indexes synthetic sources.
+
+For optional browser evidence (separate install):
+
+```bash
+backend/.venv/bin/python -m pip install playwright
+backend/.venv/bin/python -m playwright install chromium
+PYTHONPATH=backend backend/.venv/bin/python backend/evaluation/browser_smoke.py
+```
+
+This uses isolated SQLite and an injected AI outage, opens the real frontend, and captures screenshots under `local-data/browser-evidence/`. It does not test live model inference. See the Phase 4 sprint notes for manual checks.
+
+### Phase 4 extended evaluation update
+
+The first real Mac run is retained in `docs/phase-4/evidence/evaluation-baseline.json` and analyzed in `docs/phase-4/Live_Evaluation_Baseline.md`. The revised 15-document dataset includes actual synthetic PDFs and five required scenario categories. Configuration v3 uses a few-shot extraction prompt plus conservative deterministic demo-policy evidence checks (not a general authenticity detector). Version v1/v2 remain available as baselines. v3 defaults to human review for non-demo layouts. The amended CI workflow includes an isolated browser smoke job; actual CI execution is still required.
+
+```bash
+# From the project root using the installed virtual environment:
+PYTHONPATH=backend backend/.venv/bin/python backend/evaluation/run.py --validate-dataset
+OLLAMA_URL=http://127.0.0.1:11434 QDRANT_URL=http://127.0.0.1:6333 \
+PYTHONPATH=backend backend/.venv/bin/python backend/evaluation/run.py --live --output local-data/evaluation_extended.json
+```
+
+The full comparison uses identical PDFs for all three configurations. The command records paid model API cost (zero for local Ollama, excluding unmeasured electricity/hardware) and chat token counts where the Ollama service reports them. The 12-case baseline is preserved separately. An anonymized three-participant usability worksheet is provided at `docs/phase-4/Usability_Testing_Template.md`; recruit real participants and fill in actual observations before claiming completion.

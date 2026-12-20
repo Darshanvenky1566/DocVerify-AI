@@ -25,10 +25,21 @@ jobs:
         run: python -m pip install -r backend/requirements-dev.txt
 
       - name: Lint Python
-        run: python -m ruff check backend/app backend/tests
+        run: python -m ruff check backend/app backend/tests backend/evaluation
 
       - name: Run automated tests
         run: python -m pytest backend/tests -q
+
+      - name: Validate synthetic evaluation dataset
+        run: python backend/evaluation/run.py --validate-dataset
+
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: End-to-end browser smoke test
+        run: python backend/evaluation/browser_smoke.py
 
       - name: Validate Compose configuration
         run: docker compose config --quiet

@@ -1,0 +1,17 @@
+Python 3.12.16 x86_64 Linux
+fastapi 0.162.2
+starlette 1.10.0
+SQLAlchemy 2.1.8
+pypdf 7.1.1
+pytest 9.2.0
+httpx 0.28.1
+Pillow 13.0.0
+ruff 0.17.8
+docker not installed
+ollama not installed
+tesseract available
+chromium available
+node available
+11434 not reachable on loopback
+6333 not reachable on loopback
+5432 not reachable on loopback

@@ -1,0 +1,2 @@
+Dataset: 12 synthetic cases; labels: {'Verified': 4, 'Needs Review': 6, 'Rejected': 2}
+Dataset IDs, labels, synthetic marker and rule mappings validated.
