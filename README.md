@@ -14,7 +14,7 @@ AI-assisted document verification for a synthetic university admissions workflow
 | Format | Individual project |
 | Repository | [DocVerify-AI](https://github.com/Darshanvenky1566/DocVerify-AI) |
 | Final report | [Phase 5 final project report (PDF)](docs/phase-5/DocVerify_AI_Final_Project_Report.pdf) |
-| Recorded presentation | **PENDING – replace this text with the accessible 10–15 minute video link before submitting.** |
+| Recorded presentation | [Watch the final project demonstration](https://mediadesignhochschule-my.sharepoint.com/:v:/g/personal/vedarshan_stud_mediadesign_de/IQDXcfuB-kMgS6UbnTu3xC3sAdAqytu_7iRohGOtrb0JMgM?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxNb2RlIjoidmlldyIsInJlZmVycmFsVmlldyI6Ik15RmlsZXNMaW5rQ29weSJ9fX0&e=e257YJ) |
 
 ## 1. Product and implemented scope
 
@@ -329,4 +329,4 @@ Use fictional records. Treat document text as untrusted evidence. Local services
 | `compose.yaml` | Four local service definitions |
 | `.github/workflows/ci.yml` | CI validation and container image builds |
 
-Individual project: Darshan Venkatesh. The final project report consolidates phases 1–4, implementation evidence and limitations. The recording link is intentionally pending until the student records and uploads the demonstration.
+Individual project: Darshan Venkatesh. The final project report consolidates phases 1–4, implementation evidence and limitations. The recorded project demonstration is available through the presentation link above.
