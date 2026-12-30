@@ -1,5 +1,7 @@
 # DocVerify AI
 
+[![CI](https://github.com/Darshanvenky1566/DocVerify-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Darshanvenky1566/DocVerify-AI/actions/workflows/ci.yml)
+
 AI-assisted document verification for a synthetic university admissions workflow. This is an academic prototype, not an authenticity checker or a production admissions system. The AI recommendation is provisional; a human reviewer alone makes the final application decision.
 
 | Project information | Details |
